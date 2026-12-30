@@ -6,6 +6,42 @@ This is the ZMK module for [the Forager keyboard](https://github.com/carrefinho/
 
 Featuring the awesome [zmk-rgbled-widget by caksoylar](https://github.com/caksoylar/zmk-rgbled-widget).
 
+# Building This Repository
+
+Every push builds the firmware with GitHub Actions. Go to **Actions → your latest run → Artifacts** and download `firmware`, which contains these `.uf2` files:
+
+| File | Use |
+| --- | --- |
+| `forager_left.uf2` | Left half, without dongle (central) |
+| `forager_right.uf2` | Right half, without dongle or with dongle (peripheral) |
+| `forager_dongle.uf2` | Dongle (central, USB to host) |
+| `forager_left_dongle.uf2` | Left half, with dongle (peripheral) |
+| `settings_reset.uf2` | Clears stored Bluetooth bonds |
+
+Keymap and layout live in `config/`:
+
+- `config/forager.keymap`: keymap
+- `config/forager.json`: physical layout for the keymap editor
+
+## Dongle
+
+With a dongle, the keymap runs on the dongle and both halves act as BLE peripherals. Flash:
+
+- Dongle: `forager_dongle.uf2`
+- Left half: `forager_left_dongle.uf2`
+- Right half: `forager_right.uf2`
+
+Without a dongle, flash `forager_left.uf2` and `forager_right.uf2` instead. If the halves don't pair, flash `settings_reset.uf2` to the dongle or halves to clear bonds, then flash the firmware again.
+
+## Keymap Editor
+
+Edit the keymap visually with the [ZMK Keymap Editor](https://nickcoutsos.github.io/keymap-editor/):
+
+- **GitHub:** connect this repository. The editor picks up `config/forager.keymap` and `config/forager.json` automatically.
+- **Clipboard:** paste the contents of `config/forager.keymap`, and use the contents of `config/forager.json` as custom metadata.
+
+Commit the updated `config/forager.keymap` and push to rebuild.
+
 # Usage
 
 Add these lines to `config/west.yml` in your `zmk-config` repository:
@@ -34,17 +70,22 @@ manifest:
     path: config
 ```
 
-Then add `forager_left` and `forager_right` shields to your `build.yaml`:
+Then add `forager_left`, `forager_right`, and optionally `forager_dongle` shields to your `build.yaml`:
 
 ```yaml
 ---
 include:
-  - board: seeeduino_xiao_ble
+  - board: xiao_ble//zmk
     shield: forager_left rgbled_adapter
     snippet: studio-rpc-usb-uart
-  - board: seeeduino_xiao_ble
+  - board: xiao_ble//zmk
     shield: forager_right rgbled_adapter
+  - board: xiao_ble//zmk
+    shield: forager_dongle
+    snippet: studio-rpc-usb-uart
 ```
+
+For dongle builds, add `-DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n` to the `cmake-args` of the left half so it builds as a peripheral.
 
 For more information on ZMK Modules and building locally, see [the ZMK docs page on modules.](https://zmk.dev/docs/features/modules)
 

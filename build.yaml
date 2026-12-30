@@ -18,10 +18,24 @@
 #
 ---
 include:
-  - board: seeeduino_xiao_ble
+  # Without dongle: left half is the central, right half is a peripheral
+  - board: xiao_ble//zmk
     shield: forager_left rgbled_adapter
     snippet: studio-rpc-usb-uart
-  - board: seeeduino_xiao_ble
+    artifact-name: forager_left
+  - board: xiao_ble//zmk
     shield: forager_right rgbled_adapter
-  - board: seeeduino_xiao_ble
+    artifact-name: forager_right
+  - board: xiao_ble//zmk
     shield: settings_reset
+    artifact-name: settings_reset
+
+  # With dongle: the dongle is the central (USB to host), both halves are peripherals
+  - board: xiao_ble//zmk
+    shield: forager_dongle
+    snippet: studio-rpc-usb-uart
+    artifact-name: forager_dongle
+  - board: xiao_ble//zmk
+    shield: forager_left rgbled_adapter
+    cmake-args: -DCONFIG_ZMK_SPLIT_ROLE_CENTRAL=n
+    artifact-name: forager_left_dongle
