@@ -8,7 +8,7 @@ Featuring the awesome [zmk-rgbled-widget by caksoylar](https://github.com/caksoy
 
 # Building This Repository
 
-Every push builds the firmware with GitHub Actions. Go to **Actions → your latest run → Artifacts** and download `firmware`, which contains these `.uf2` files:
+GitHub Actions builds the firmware. Open **Actions → Build ZMK firmware** (use **Run workflow** to start a build manually), then open the latest run and download the `firmware` artifact. It contains these `.uf2` files:
 
 | File | Use |
 | --- | --- |
